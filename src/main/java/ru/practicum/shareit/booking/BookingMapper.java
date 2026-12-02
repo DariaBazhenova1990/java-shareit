@@ -1,0 +1,33 @@
+package ru.practicum.shareit.booking;
+
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import ru.practicum.shareit.booking.dto.BookingDto;
+import ru.practicum.shareit.booking.model.Booking;
+import ru.practicum.shareit.item.ItemMapper;
+import ru.practicum.shareit.user.UserMapper;
+
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public class BookingMapper {
+    public static Booking mapToBooking(BookingDto dto) {
+        Booking booking = new Booking();
+        booking.setId(dto.getId());
+        booking.setStart(dto.getStart());
+        booking.setEnd(dto.getEnd());
+        booking.setItem(ItemMapper.mapToItem(dto.getItem()));
+        booking.setBooker(UserMapper.mapToUser(dto.getBooker()));
+        booking.setStatus(dto.getStatus());
+        return booking;
+    }
+
+    public static BookingDto mapToBookingDto(Booking booking) {
+        BookingDto dto = new BookingDto();
+        dto.setId(booking.getId());
+        dto.setStart(booking.getStart());
+        dto.setEnd(booking.getEnd());
+        dto.setItem(ItemMapper.mapToItemDto(booking.getItem()));
+        dto.setBooker(UserMapper.mapToUserDto(booking.getBooker()));
+        dto.setStatus(booking.getStatus());
+        return dto;
+    }
+}
