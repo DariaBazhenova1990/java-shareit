@@ -8,7 +8,7 @@ public interface UserService {
 
     UserDto getUserById(long id);
 
-    UserDto update(@Valid UserDto userUpdate);
+    UserDto update(long id, @Valid UserDto userUpdate);
 
     void delete(long id);
 }

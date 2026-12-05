@@ -8,10 +8,11 @@ import lombok.Data;
 public class UserDto {
     long id;
 
-    @NotBlank(message = "Имя не может быть пустым")
+    @NotBlank(groups = Create.class, message = "Имя не может быть пустым")
     String name;
 
-    @NotBlank(message = "Электронная почта не может быть пустой")
-    @Email(message = "Электронная почта должна содержать символ @ и соответствовать формату")
+    @NotBlank(groups = Create.class, message = "Электронная почта не может быть пустой")
+    @Email(groups = {Create.class, Update.class},
+            message = "Электронная почта должна содержать символ @ и соответствовать формату")
     String email;
 }

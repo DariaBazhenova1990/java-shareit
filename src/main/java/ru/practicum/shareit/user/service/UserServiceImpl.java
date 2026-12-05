@@ -2,13 +2,12 @@ package ru.practicum.shareit.user.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import ru.practicum.shareit.exceptions.DuplicatedDataException;
 import ru.practicum.shareit.exceptions.NotFoundException;
 import ru.practicum.shareit.user.UserMapper;
 import ru.practicum.shareit.user.dto.UserDto;
 import ru.practicum.shareit.user.model.User;
 import ru.practicum.shareit.user.storage.UserRepository;
-
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -17,6 +16,7 @@ class UserServiceImpl implements UserService {
 
     @Override
     public UserDto create(UserDto newUser) {
+        validateUserEmail(newUser);
         User user = UserMapper.mapToUser(newUser);
         user = userRepository.create(user);
         return UserMapper.mapToUserDto(user);
@@ -24,23 +24,44 @@ class UserServiceImpl implements UserService {
 
     @Override
     public UserDto getUserById(long id) {
-        return userRepository.findById(id)
-                .map(UserMapper::mapToUserDto)
-                .orElseThrow(() -> new NotFoundException("Пользователь с id = " + id + " не найден"));
+        User user = findUserById(id);
+        return UserMapper.mapToUserDto(user);
     }
 
     @Override
-    public UserDto update(UserDto userUpdate) {
-        long userId = userUpdate.getId();
-        if (userRepository.findById(userId).isEmpty()) {
-            throw new NotFoundException("Пользователь с id = " + userId + " не найден");
+    public UserDto update(long id, UserDto userUpdate) {
+        User existingUser = findUserById(id);
+
+        String newEmail = userUpdate.getEmail();
+        if (newEmail != null && !newEmail.isBlank()) {
+            if (!newEmail.equalsIgnoreCase(existingUser.getEmail())) {
+                validateUserEmail(userUpdate);
+            }
+            existingUser.setEmail(newEmail);
         }
-        User user = userRepository.update(UserMapper.mapToUser(userUpdate));
-        return UserMapper.mapToUserDto(user);
+
+        String newName = userUpdate.getName();
+        if (newName != null && !newName.isBlank()) {
+            existingUser.setName(newName);
+        }
+
+        User updatedUser = userRepository.update(existingUser);
+        return UserMapper.mapToUserDto(updatedUser);
     }
 
     @Override
     public void delete(long id) {
         userRepository.delete(id);
+    }
+
+    private void validateUserEmail(UserDto userDto) {
+        if (userRepository.existsByEmail(userDto.getEmail())) {
+            throw new DuplicatedDataException("Электронная почта " + userDto.getEmail() + " уже используется");
+        }
+    }
+
+    private User findUserById(long id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Пользователь с id = " + id + " не найден"));
     }
 }

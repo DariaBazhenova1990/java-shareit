@@ -35,4 +35,13 @@ public class UserRepositoryImpl implements UserRepository {
         users.remove(id);
     }
 
+    @Override
+    public boolean existsByEmail(String email) {
+        if (email == null) {
+            return false;
+        }
+        return users.values().stream()
+                .anyMatch(user -> email.equalsIgnoreCase(user.getEmail()));
+    }
+
 }
