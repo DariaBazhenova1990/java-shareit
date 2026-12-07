@@ -1,10 +1,12 @@
 package ru.practicum.shareit.item;
 
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import ru.practicum.shareit.item.dto.ItemDto;
 import ru.practicum.shareit.item.service.ItemService;
+import ru.practicum.shareit.user.dto.Create;
+import ru.practicum.shareit.user.dto.Update;
 
 import java.util.List;
 
@@ -16,13 +18,15 @@ public class ItemController {
 
     @PostMapping
     public ItemDto create(@RequestHeader("X-Sharer-User-Id") long userId,
-                          @Valid @RequestBody ItemDto newItem) {
+                          @Validated(Create.class) @RequestBody ItemDto newItem) {
         return itemService.create(userId, newItem);
     }
 
-    @PatchMapping
+    @PatchMapping("/{id}")
     public ItemDto update(@RequestHeader("X-Sharer-User-Id") long userId,
-                          @Valid @RequestBody ItemDto itemUpdate) {
+                          @PathVariable("id") long id,
+                          @Validated(Update.class) @RequestBody ItemDto itemUpdate) {
+        itemUpdate.setId(id);
         return itemService.update(userId, itemUpdate);
     }
 

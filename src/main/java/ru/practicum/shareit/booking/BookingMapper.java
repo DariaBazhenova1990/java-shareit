@@ -5,16 +5,17 @@ import lombok.NoArgsConstructor;
 import ru.practicum.shareit.booking.dto.BookingDto;
 import ru.practicum.shareit.booking.model.Booking;
 import ru.practicum.shareit.item.ItemMapper;
+import ru.practicum.shareit.item.model.Item;
 import ru.practicum.shareit.user.UserMapper;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class BookingMapper {
-    public static Booking mapToBooking(BookingDto dto) {
+    public static Booking mapToBooking(BookingDto dto, Item item) {
         Booking booking = new Booking();
         booking.setId(dto.getId());
         booking.setStart(dto.getStart());
         booking.setEnd(dto.getEnd());
-        booking.setItem(ItemMapper.mapToItem(dto.getItem()));
+        booking.setItem(item);
         booking.setBooker(UserMapper.mapToUser(dto.getBooker()));
         booking.setStatus(dto.getStatus());
         return booking;

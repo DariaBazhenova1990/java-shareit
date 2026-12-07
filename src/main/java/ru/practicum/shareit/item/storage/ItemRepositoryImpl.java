@@ -11,11 +11,11 @@ import java.util.Optional;
 @Component
 public class ItemRepositoryImpl implements ItemRepository {
     private final Map<Long, Item> items = new HashMap<>();
-    private long currentId = 0;
+    private long currentId = 1;
 
     @Override
     public Item create(Item item) {
-        item.setId(++currentId);
+        item.setId(currentId++);
         items.put(item.getId(), item);
         return item;
     }

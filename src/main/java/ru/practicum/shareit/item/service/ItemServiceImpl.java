@@ -23,7 +23,7 @@ public class ItemServiceImpl implements ItemService {
     public ItemDto create(long userId, ItemDto newItem) {
         User owner = checkUserExisted(userId);
 
-        Item item = ItemMapper.mapToItem(newItem);
+        Item item = ItemMapper.mapToItem(newItem, owner, null);
         item.setOwner(owner);
         item = itemRepository.create(item);
 
@@ -33,6 +33,7 @@ public class ItemServiceImpl implements ItemService {
     @Override
     public ItemDto update(long userId, ItemDto itemUpdate) {
         checkUserExisted(userId);
+        System.out.println(itemRepository.findAllByOwnerId(userId));
         Item existingItem = checkItemExisted(itemUpdate.getId());
         checkItemOwner(userId, existingItem);
 
