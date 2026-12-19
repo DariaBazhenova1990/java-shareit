@@ -10,5 +10,5 @@ public interface UserService {
 
     UserDto update(long id, @Valid UserDto userUpdate);
 
-    void delete(long id);
+    void delete(Long id);
 }

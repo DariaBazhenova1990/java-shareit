@@ -1,14 +1,26 @@
 package ru.practicum.shareit.request.model;
 
+import jakarta.persistence.*;
 import lombok.Data;
 import ru.practicum.shareit.user.model.User;
 
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "requests", schema = "public")
 @Data
 public class ItemRequest {
-    long id;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    Long id;
+
+    @Column(name = "description", nullable = false, length = 1000)
     String description;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "requestor_id")
     User requestor;
+
     LocalDateTime created;
 }
