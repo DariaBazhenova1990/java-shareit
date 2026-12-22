@@ -9,11 +9,11 @@ import lombok.Data;
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
+    private Long id;
 
     @Column(name = "name", nullable = false, length = 255)
-    String name;
+    private String name;
 
     @Column(name = "email", nullable = false, unique = true, length = 512)
-    String email;
+    private String email;
 }

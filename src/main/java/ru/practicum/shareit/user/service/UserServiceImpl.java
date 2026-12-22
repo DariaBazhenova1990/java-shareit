@@ -16,7 +16,7 @@ class UserServiceImpl implements UserService {
 
     @Override
     public UserDto create(UserDto newUser) {
-        //validateUserEmail(newUser);
+        validateUserEmail(newUser);
         User user = UserMapper.mapToUser(newUser);
         user = userRepository.save(user);
         return UserMapper.mapToUserDto(user);
@@ -35,7 +35,7 @@ class UserServiceImpl implements UserService {
         String newEmail = userUpdate.getEmail();
         if (newEmail != null && !newEmail.isBlank()) {
             if (!newEmail.equalsIgnoreCase(existingUser.getEmail())) {
-                //validateUserEmail(userUpdate);
+                validateUserEmail(userUpdate);
             }
             existingUser.setEmail(newEmail);
         }
@@ -54,11 +54,11 @@ class UserServiceImpl implements UserService {
         userRepository.deleteById(id);
     }
 
-//    private void validateUserEmail(UserDto userDto) {
-//        if (userRepository.existsByEmail(userDto.getEmail())) {
-//            throw new DuplicatedDataException("Электронная почта " + userDto.getEmail() + " уже используется");
-//        }
-//    }
+    private void validateUserEmail(UserDto userDto) {
+        if (userRepository.existsByEmailIgnoreCase(userDto.getEmail())) {
+            throw new DuplicatedDataException("Электронная почта " + userDto.getEmail() + " уже используется");
+        }
+    }
 
     private User findUserById(long id) {
         return userRepository.findById(id)

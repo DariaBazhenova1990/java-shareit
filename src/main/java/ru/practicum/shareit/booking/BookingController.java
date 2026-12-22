@@ -10,7 +10,6 @@ import ru.practicum.shareit.user.dto.Create;
 
 import java.util.List;
 
-
 @RestController
 @RequestMapping(path = "/bookings")
 @RequiredArgsConstructor
