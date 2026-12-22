@@ -1,6 +1,7 @@
 package ru.practicum.shareit.item.service;
 
 import jakarta.validation.Valid;
+import ru.practicum.shareit.item.dto.CommentDto;
 import ru.practicum.shareit.item.dto.ItemDto;
 import ru.practicum.shareit.item.model.Item;
 
@@ -20,4 +21,6 @@ public interface ItemService {
     Item checkItemExisted(long itemId);
 
     boolean isOwner(long userId, Item existingItem);
+
+    CommentDto addComment(long userId, long itemId, @Valid CommentDto commentDto);
 }

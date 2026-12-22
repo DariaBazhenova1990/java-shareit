@@ -47,4 +47,27 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     List<Booking> findAllByOwnerIdAndState(@Param("ownerId") Long ownerId,
                                            @Param("state") String state,
                                            @Param("now") LocalDateTime now);
+
+    boolean existsByItemIdAndBookerIdAndStatusAndEndBefore(long itemId,
+                                                           long userId,
+                                                           BookingStatus bookingStatus,
+                                                           LocalDateTime now);
+
+    @Query("""
+            SELECT b FROM Booking b
+            JOIN FETCH b.booker
+            WHERE b.item.id = :itemId
+              AND b.status = ru.practicum.shareit.booking.model.BookingStatus.APPROVED
+            ORDER BY b.start ASC
+            """)
+    List<Booking> findApprovedForItem(@Param("itemId") Long itemId);
+
+    @Query("""
+            SELECT b FROM Booking b
+            JOIN FETCH b.booker
+            WHERE b.item.id IN :itemIds
+              AND b.status = ru.practicum.shareit.booking.model.BookingStatus.APPROVED
+            ORDER BY b.start ASC
+            """)
+    List<Booking> findApprovedForItems(@Param("itemIds") List<Long> itemIds);
 }
