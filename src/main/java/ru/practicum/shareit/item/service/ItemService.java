@@ -2,6 +2,7 @@ package ru.practicum.shareit.item.service;
 
 import jakarta.validation.Valid;
 import ru.practicum.shareit.item.dto.ItemDto;
+import ru.practicum.shareit.item.model.Item;
 
 import java.util.List;
 
@@ -15,4 +16,8 @@ public interface ItemService {
     List<ItemDto> getItems(long userId);
 
     List<ItemDto> searchItems(String text);
+
+    Item checkItemExisted(long itemId);
+
+    boolean isOwner(long userId, Item existingItem);
 }

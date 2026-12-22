@@ -9,7 +9,6 @@ import ru.practicum.shareit.user.model.User;
 @Table(name = "items", schema = "public")
 @Data
 public class Item {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long id;

@@ -8,7 +8,7 @@ import ru.practicum.shareit.item.dto.ItemDto;
 import ru.practicum.shareit.item.model.Item;
 import ru.practicum.shareit.item.storage.ItemRepository;
 import ru.practicum.shareit.user.model.User;
-import ru.practicum.shareit.user.storage.UserRepository;
+import ru.practicum.shareit.user.service.UserService;
 
 import java.util.Collections;
 import java.util.List;
@@ -17,11 +17,11 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ItemServiceImpl implements ItemService {
     private final ItemRepository itemRepository;
-    private final UserRepository userRepository;
+    private final UserService userService;
 
     @Override
     public ItemDto create(long userId, ItemDto newItem) {
-        User owner = checkUserExisted(userId);
+        User owner = userService.checkUserExisted(userId);
 
         Item item = ItemMapper.mapToItem(newItem, owner, null);
         item.setOwner(owner);
@@ -32,13 +32,23 @@ public class ItemServiceImpl implements ItemService {
 
     @Override
     public ItemDto update(long userId, ItemDto itemUpdate) {
-        checkUserExisted(userId);
+        userService.checkUserExisted(userId);
         Item existingItem = checkItemExisted(itemUpdate.getId());
-        checkItemOwner(userId, existingItem);
+        if (!isOwner(userId, existingItem)) {
+            throw new NotFoundException(
+                    "Пользователь с id = " + userId + " не является владельцем вещи с id = " + existingItem.getId()
+            );
+        }
 
-        existingItem.setName(itemUpdate.getName());
-        existingItem.setDescription(itemUpdate.getDescription());
-        existingItem.setAvailable(itemUpdate.getAvailable());
+        if (itemUpdate.getName() != null) {
+            existingItem.setName(itemUpdate.getName());
+        }
+        if (itemUpdate.getDescription() != null) {
+            existingItem.setDescription(itemUpdate.getDescription());
+        }
+        if (itemUpdate.getAvailable() != null) {
+            existingItem.setAvailable(itemUpdate.getAvailable());
+        }
 
         Item updatedItem = itemRepository.save(existingItem);
         return ItemMapper.mapToItemDto(updatedItem);
@@ -46,14 +56,14 @@ public class ItemServiceImpl implements ItemService {
 
     @Override
     public ItemDto getItemById(long userId, long id) {
-        checkUserExisted(userId);
+        userService.checkUserExisted(userId);
         Item item = checkItemExisted(id);
         return ItemMapper.mapToItemDto(item);
     }
 
     @Override
     public List<ItemDto> getItems(long userId) {
-        checkUserExisted(userId);
+        userService.checkUserExisted(userId);
         return itemRepository.findAllByOwnerId(userId)
                 .stream()
                 .map(ItemMapper::mapToItemDto)
@@ -71,22 +81,15 @@ public class ItemServiceImpl implements ItemService {
                 .toList();
     }
 
-    private User checkUserExisted(long userId) {
-        return userRepository.findById(userId)
-                .orElseThrow(() -> new NotFoundException("Пользователь с id = " + userId + " не найден"));
-    }
-
-    private Item checkItemExisted(long id) {
+    @Override
+    public Item checkItemExisted(long id) {
         return itemRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Вещь с id = " + id + " не найдена"));
     }
 
-    private void checkItemOwner(long userId, Item existingItem) {
-        if (existingItem.getOwner().getId() != userId) {
-            throw new NotFoundException(
-                    "Пользователь с id = " + userId + " не является владельцем вещи с id = " + existingItem.getId()
-            );
-        }
+    @Override
+    public boolean isOwner(long userId, Item existingItem) {
+        return existingItem.getOwner().getId() == userId;
     }
 
 }

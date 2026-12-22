@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 @Table(name = "requests", schema = "public")
 @Data
 public class ItemRequest {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long id;
@@ -22,5 +21,6 @@ public class ItemRequest {
     @JoinColumn(name = "requestor_id")
     User requestor;
 
+    @Column(name = "created", nullable = false)
     LocalDateTime created;
 }
