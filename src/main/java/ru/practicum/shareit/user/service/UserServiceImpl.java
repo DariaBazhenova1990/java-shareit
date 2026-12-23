@@ -18,7 +18,7 @@ class UserServiceImpl implements UserService {
     public UserDto create(UserDto newUser) {
         validateUserEmail(newUser);
         User user = UserMapper.mapToUser(newUser);
-        user = userRepository.create(user);
+        user = userRepository.save(user);
         return UserMapper.mapToUserDto(user);
     }
 
@@ -45,17 +45,17 @@ class UserServiceImpl implements UserService {
             existingUser.setName(newName);
         }
 
-        User updatedUser = userRepository.update(existingUser);
+        User updatedUser = userRepository.save(existingUser);
         return UserMapper.mapToUserDto(updatedUser);
     }
 
     @Override
-    public void delete(long id) {
-        userRepository.delete(id);
+    public void delete(Long id) {
+        userRepository.deleteById(id);
     }
 
     private void validateUserEmail(UserDto userDto) {
-        if (userRepository.existsByEmail(userDto.getEmail())) {
+        if (userRepository.existsByEmailIgnoreCase(userDto.getEmail())) {
             throw new DuplicatedDataException("Электронная почта " + userDto.getEmail() + " уже используется");
         }
     }
@@ -63,5 +63,11 @@ class UserServiceImpl implements UserService {
     private User findUserById(long id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Пользователь с id = " + id + " не найден"));
+    }
+
+    @Override
+    public User checkUserExisted(long userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("Пользователь с id = " + userId + " не найден"));
     }
 }

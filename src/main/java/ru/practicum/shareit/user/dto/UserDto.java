@@ -6,13 +6,13 @@ import lombok.Data;
 
 @Data
 public class UserDto {
-    long id;
+    private long id;
 
     @NotBlank(groups = Create.class, message = "Имя не может быть пустым")
-    String name;
+    private String name;
 
     @NotBlank(groups = Create.class, message = "Электронная почта не может быть пустой")
     @Email(groups = {Create.class, Update.class},
             message = "Электронная почта должна содержать символ @ и соответствовать формату")
-    String email;
+    private String email;
 }
